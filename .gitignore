@@ -1,0 +1,5 @@
+node_modules/
+.aws/
+data.json
+.git/
+.vscode/
