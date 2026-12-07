@@ -73,7 +73,7 @@ export const handler = async (event) => {
     const reportClaim = path.match(/^\/reports\/([^/]+)\/claims$/);
     if (method === 'POST' && reportClaim) {
       const item = await client.send(new GetCommand({ TableName: REPORTS, Key: { id: reportClaim[1] } })); if (!item.Item) return response(404, { error: 'Report not found' });
-      const input = parseBody(event); const claim = { id: `claim-${Date.now()}`, itemId: reportClaim[1], itemTitle: item.Item.title, claimantId: userId(event), reason: input.reason || '', state: 'PENDING', office: 'Bronco Student Center front desk', createdAt: new Date().toISOString() };
+      const input = parseBody(event); const claim = { id: `claim-${Date.now()}`, itemId: reportClaim[1], itemTitle: item.Item.title, claimantId: userId(event), reason: input.reason || '', state: 'PENDING', office: 'Game Room front desk', createdAt: new Date().toISOString() };
       await client.send(new PutCommand({ TableName: CLAIMS, Item: claim })); await client.send(new UpdateCommand({ TableName: REPORTS, Key: { id: reportClaim[1] }, UpdateExpression: 'SET #status = :status', ExpressionAttributeNames: { '#status': 'status' }, ExpressionAttributeValues: { ':status': 'CLAIM_PENDING' } })); return response(201, claim);
     }
     const claimPath = path.match(/^\/claims\/([^/]+)$/);
@@ -95,7 +95,7 @@ export const handler = async (event) => {
       await client.send(new UpdateCommand({ TableName: MATCHES, Key: { id: matchId }, UpdateExpression: 'SET decision = :decision, decidedAt = :decidedAt, reviewerId = :reviewerId', ExpressionAttributeValues: { ':decision': input.decision, ':decidedAt': new Date().toISOString(), ':reviewerId': userId(event) } }));
       if (input.decision === 'APPROVED') {
         await client.send(new UpdateCommand({ TableName: REPORTS, Key: { id: matchPath[1] }, UpdateExpression: 'SET #status = :status', ExpressionAttributeNames: { '#status': 'status' }, ExpressionAttributeValues: { ':status': 'RESERVED' } }));
-        await client.send(new UpdateCommand({ TableName: REPORTS, Key: { id: matchPath[2] }, UpdateExpression: 'SET matchAlert = :alert, alertStatus = :alertStatus, matchedFoundId = :foundId', ExpressionAttributeValues: { ':alert': 'A possible match for your lost item has been found. Please visit the University Library desk with a private identifying detail to verify and pick it up.', ':alertStatus': 'UNREAD', ':foundId': matchPath[1] } }));
+        await client.send(new UpdateCommand({ TableName: REPORTS, Key: { id: matchPath[2] }, UpdateExpression: 'SET matchAlert = :alert, alertStatus = :alertStatus, matchedFoundId = :foundId', ExpressionAttributeValues: { ':alert': 'A possible match for your lost item has been found. Please visit the Game Room front desk with a private identifying detail to verify and pick it up.', ':alertStatus': 'UNREAD', ':foundId': matchPath[1] } }));
       }
       return response(200, { id: matchId, decision: input.decision });
     }
